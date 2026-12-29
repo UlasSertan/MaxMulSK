@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="640" viewBox="0 0 820 640" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11">
+<text x="20" y="24" font-size="13.5" font-weight="600" fill="#8b949e">DeepSeek-V3 shapes, M = 128 (K × N vary)</text>
+<text x="20" y="40" font-size="10.5" fill="#9aa4ae">GFLOP/s, Apple M4 (MacBook Air, fanless) · 30 Nov 2026 · warm: charging, blocks started at 35–42 °C · y axis starts at 800, not 0</text>
+<line x1="62.0" y1="588.0" x2="620.0" y2="588.0" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="591.5" text-anchor="end" font-size="10" fill="#8b949e">800</text>
+<line x1="62.0" y1="500.3" x2="620.0" y2="500.3" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="503.8" text-anchor="end" font-size="10" fill="#8b949e">1000</text>
+<line x1="62.0" y1="412.7" x2="620.0" y2="412.7" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="416.2" text-anchor="end" font-size="10" fill="#8b949e">1200</text>
+<line x1="62.0" y1="325.0" x2="620.0" y2="325.0" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="328.5" text-anchor="end" font-size="10" fill="#8b949e">1400</text>
+<line x1="62.0" y1="237.3" x2="620.0" y2="237.3" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="240.8" text-anchor="end" font-size="10" fill="#8b949e">1600</text>
+<line x1="62.0" y1="149.7" x2="620.0" y2="149.7" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="153.2" text-anchor="end" font-size="10" fill="#8b949e">1800</text>
+<line x1="62.0" y1="62.0" x2="620.0" y2="62.0" stroke="#d0d7de" stroke-width="1" opacity="0.38"/>
+<text x="53" y="65.5" text-anchor="end" font-size="10" fill="#8b949e">2000</text>
+<text x="96.0" y="185.6" text-anchor="middle" font-size="9.5" fill="#c2410c">1697</text>
+<text x="96.0" y="122.2" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1842</text>
+<text x="96.0" y="374.8" text-anchor="middle" font-size="9.5" fill="#0969da">1266</text>
+<text x="96.0" y="328.8" text-anchor="middle" font-size="9.5" fill="#9a6700">1371</text>
+<text x="96.0" y="390.3" text-anchor="middle" font-size="9.5" fill="#57606a">1259</text>
+<text x="194.0" y="209.2" text-anchor="middle" font-size="9.5" fill="#c2410c">1644</text>
+<text x="194.0" y="163.8" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1747</text>
+<text x="194.0" y="388.7" text-anchor="middle" font-size="9.5" fill="#0969da">1234</text>
+<text x="194.0" y="404.6" text-anchor="middle" font-size="9.5" fill="#9a6700">1198</text>
+<text x="194.0" y="537.7" text-anchor="middle" font-size="9.5" fill="#57606a">894</text>
+<text x="292.0" y="173.2" text-anchor="middle" font-size="9.5" fill="#c2410c">1726</text>
+<text x="292.0" y="188.7" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1718</text>
+<text x="292.0" y="363.8" text-anchor="middle" font-size="9.5" fill="#0969da">1291</text>
+<text x="292.0" y="421.3" text-anchor="middle" font-size="9.5" fill="#9a6700">1160</text>
+<text x="292.0" y="548.3" text-anchor="middle" font-size="9.5" fill="#57606a">870</text>
+<text x="390.0" y="232.3" text-anchor="middle" font-size="9.5" fill="#c2410c">1591</text>
+<text x="390.0" y="122.5" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1841</text>
+<text x="390.0" y="396.3" text-anchor="middle" font-size="9.5" fill="#0969da">1231</text>
+<text x="390.0" y="380.8" text-anchor="middle" font-size="9.5" fill="#9a6700">1252</text>
+<text x="390.0" y="555.1" text-anchor="middle" font-size="9.5" fill="#57606a">855</text>
+<text x="488.0" y="224.6" text-anchor="middle" font-size="9.5" fill="#c2410c">1608</text>
+<text x="488.0" y="136.6" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1809</text>
+<text x="488.0" y="386.4" text-anchor="middle" font-size="9.5" fill="#0969da">1239</text>
+<text x="488.0" y="367.1" text-anchor="middle" font-size="9.5" fill="#9a6700">1283</text>
+<text x="488.0" y="541.6" text-anchor="middle" font-size="9.5" fill="#57606a">885</text>
+<text x="586.0" y="277.2" text-anchor="middle" font-size="9.5" fill="#c2410c">1488</text>
+<text x="586.0" y="128.9" text-anchor="middle" font-size="9.5" fill="#0a7d6e">1827</text>
+<text x="586.0" y="388.2" text-anchor="middle" font-size="9.5" fill="#0969da">1235</text>
+<text x="586.0" y="403.7" text-anchor="middle" font-size="9.5" fill="#9a6700">1230</text>
+<text x="586.0" y="517.0" text-anchor="middle" font-size="9.5" fill="#57606a">941</text>
+<polyline points="96.0,194.6 194.0,218.2 292.0,182.2 390.0,241.3 488.0,233.6 586.0,286.2" fill="none" stroke="#c2410c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="194.6" r="3.6" fill="#c2410c"/>
+<circle cx="194.0" cy="218.2" r="3.6" fill="#c2410c"/>
+<circle cx="292.0" cy="182.2" r="3.6" fill="#c2410c"/>
+<circle cx="390.0" cy="241.3" r="3.6" fill="#c2410c"/>
+<circle cx="488.0" cy="233.6" r="3.6" fill="#c2410c"/>
+<circle cx="586.0" cy="286.2" r="3.6" fill="#c2410c"/>
+<polyline points="96.0,131.2 194.0,172.8 292.0,185.8 390.0,131.5 488.0,145.6 586.0,137.9" fill="none" stroke="#0a7d6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="131.2" r="3.6" fill="#0a7d6e"/>
+<circle cx="194.0" cy="172.8" r="3.6" fill="#0a7d6e"/>
+<circle cx="292.0" cy="185.8" r="3.6" fill="#0a7d6e"/>
+<circle cx="390.0" cy="131.5" r="3.6" fill="#0a7d6e"/>
+<circle cx="488.0" cy="145.6" r="3.6" fill="#0a7d6e"/>
+<circle cx="586.0" cy="137.9" r="3.6" fill="#0a7d6e"/>
+<polyline points="96.0,383.8 194.0,397.7 292.0,372.8 390.0,398.9 488.0,395.4 586.0,397.2" fill="none" stroke="#0969da" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="383.8" r="3.6" fill="#0969da"/>
+<circle cx="194.0" cy="397.7" r="3.6" fill="#0969da"/>
+<circle cx="292.0" cy="372.8" r="3.6" fill="#0969da"/>
+<circle cx="390.0" cy="398.9" r="3.6" fill="#0969da"/>
+<circle cx="488.0" cy="395.4" r="3.6" fill="#0969da"/>
+<circle cx="586.0" cy="397.2" r="3.6" fill="#0969da"/>
+<polyline points="96.0,337.8 194.0,413.6 292.0,430.3 390.0,389.8 488.0,376.1 586.0,399.6" fill="none" stroke="#9a6700" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="337.8" r="3.6" fill="#9a6700"/>
+<circle cx="194.0" cy="413.6" r="3.6" fill="#9a6700"/>
+<circle cx="292.0" cy="430.3" r="3.6" fill="#9a6700"/>
+<circle cx="390.0" cy="389.8" r="3.6" fill="#9a6700"/>
+<circle cx="488.0" cy="376.1" r="3.6" fill="#9a6700"/>
+<circle cx="586.0" cy="399.6" r="3.6" fill="#9a6700"/>
+<polyline points="96.0,386.9 194.0,546.7 292.0,557.3 390.0,564.1 488.0,550.6 586.0,526.0" fill="none" stroke="#57606a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="386.9" r="3.6" fill="#57606a"/>
+<circle cx="194.0" cy="546.7" r="3.6" fill="#57606a"/>
+<circle cx="292.0" cy="557.3" r="3.6" fill="#57606a"/>
+<circle cx="390.0" cy="564.1" r="3.6" fill="#57606a"/>
+<circle cx="488.0" cy="550.6" r="3.6" fill="#57606a"/>
+<circle cx="586.0" cy="526.0" r="3.6" fill="#57606a"/>
+<text x="632" y="289.7" font-size="11" font-weight="400" fill="#c2410c">MaxMulSK Solo (1 thread)</text>
+<text x="632" y="141.4" font-size="11" font-weight="400" fill="#0a7d6e">MaxMulSK Trio (3 threads)</text>
+<text x="632" y="400.7" font-size="11" font-weight="400" fill="#0969da">MaxMulSK v5.1 (1 thread)</text>
+<text x="632" y="416.2" font-size="11" font-weight="400" fill="#9a6700">MTGEMM-A (1 thread)</text>
+<text x="632" y="529.5" font-size="11" font-weight="400" fill="#57606a">Accelerate (1 thread)</text>
+<text x="96.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">7168×2112</text>
+<text x="194.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">1536×24576</text>
+<text x="292.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">512×32768</text>
+<text x="390.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">16384×7168</text>
+<text x="488.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">7168×4096</text>
+<text x="586.0" y="608.0" text-anchor="middle" font-size="10.5" fill="#8b949e">2048×7168</text>
+<line x1="62.0" y1="588.0" x2="620.0" y2="588.0" stroke="#8b949e" stroke-width="1" opacity="0.55"/>
+</svg>

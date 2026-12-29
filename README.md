@@ -2,10 +2,14 @@
 
 An FP32 GEMM library for Apple M4, written against Arm SME/SME2.
 
-This is not just a micro-kernel. MaxMulSK handles the whole execution path. It
-packs A and B into kernel-friendly layouts, blocks the work over M, K and N for
-cache, runs the ZA outer-product compute, deals with partial tiles at the edges,
-and writes ZA back to C. You pass three pointers and three sizes.
+I started MaxMulSK to learn SIMD, and it grew into the project I keep coming back
+to: how far can an FP32 matrix multiply be pushed on the M4?
+
+It is the whole GEMM, not only a micro-kernel. You pass three pointers and three
+sizes. MaxMulSK packs A and B into the layouts the kernel wants, blocks the work
+over M, K and N for the caches, runs the outer products in ZA and writes ZA back
+to C. v5.1 takes any shape; Trio and Solo take full tiles for now. Every number
+below is end to end, with all of that inside the timed call.
 
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue) ![Arm SME2](https://img.shields.io/badge/ISA-Arm%20SME%2FSME2-lightgrey) ![License](https://img.shields.io/badge/license-Apache--2.0-green) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23210170.svg)](https://doi.org/10.5281/zenodo.23210170)
 
@@ -15,6 +19,97 @@ and writes ZA back to C. You pass three pointers and three sizes.
   pure compute, isolated by fitting `t(Kc) = a + b·Kc` and reading the slope.
 - **End to end means end to end.** Allocation, packing, blocking and writeback
   are inside every timed call, for every library.
+
+### 30 November 2026: warm benchmark with MaxMulSK Solo, single thread
+
+- **MaxMulSK Solo** (single thread, new) on the same 35 shapes; geometric mean of
+  paired ratios:
+  - **1.45× Apple Accelerate (1 thread).** Ahead by more than 5% on 33 shapes,
+    never behind.
+  - **1.25× MTGEMM-A (1 thread)**, an independent SME GEMM for the M4 that
+    reproduces MpGEMM (see [References](#references)). Ahead by more than 5% on
+    33 shapes, behind on one: 256³ (0.947×).
+  - **1.21× MaxMulSK v5.1**, from the same session's medians (not paired).
+  - MaxMulSK Trio, with three threads, is only 1.10× Solo, and within 5% of it
+    on 17 of the 35 shapes. Trio's large leads remain on the shapes with M = 64.
+  - Up to 1916 GFLOP/s (95% of the 2010 GFLOP/s ceiling) at 4096×2112×7168.
+- How Solo works: [MaxMulSK Solo](#maxmulsk-solo).
+
+> **A warm benchmark, next to the cold one.** The 3 October session below is the
+> cold standard: every block started at or below 40 °C. This session ran warmer:
+> on AC power while the battery was charging, with blocks starting at
+> 34.9–41.8 °C. Together they show the kernels under two conditions. Ratios are
+> paired inside each session, so they hold; absolute GFLOP/s from the two
+> sessions are not directly comparable. MpGEMM was part of the cold session,
+> MTGEMM-A of this one.
+
+<sub>Same method as the 3 October session below: pairs of libraries in ABBA /
+BAAB blocks, three blocks per shape, the ratio paired within the block, the clock
+read after every segment, an FP64 check of every library before timing. 704 of
+704 blocks valid (26 repeated). A v5.1-vs-v5.1 block per shape stayed within
+0.990–1.016, except at 128×512×8192 (0.954). Pairs in this session: Solo vs
+Accelerate (1 thread), Solo vs MTGEMM-A, Trio vs Solo, Trio vs Accelerate
+(multi-threaded), Trio vs MTGEMM-A (multi-threaded). MTGEMM-A built from commit
+`55c236c`.</sub>
+
+<img src="docs/img/solo_square.svg" width="100%" alt="Square GEMM, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate, single thread, with Trio for reference">
+
+<img src="docs/img/solo_llm.svg" width="100%" alt="LLM-shaped GEMM, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate">
+
+<img src="docs/img/solo_deepseek_m64.svg" width="100%" alt="DeepSeek-V3 shapes, M = 64, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate">
+
+<img src="docs/img/solo_deepseek_m128.svg" width="100%" alt="DeepSeek-V3 shapes, M = 128, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate">
+
+<img src="docs/img/solo_deepseek_m4096.svg" width="100%" alt="DeepSeek-V3 shapes, M = 4096, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate">
+
+<img src="docs/img/solo_llama.svg" width="100%" alt="LLaMA shapes, 30 November: MaxMulSK Solo vs v5.1, MTGEMM-A and Accelerate">
+
+<sub>v5.1 ran only as the twin pair in this session, so its points come from one block per shape.</sub>
+
+<details>
+<summary>30 November table (GFLOP/s; best single-thread result per shape in bold)</summary>
+
+<br>
+
+| | Shape (M×N×K) | MaxMulSK Solo | MaxMulSK v5.1 | MTGEMM-A | Accelerate (1 thread) | MaxMulSK Trio | Solo vs Accelerate (1 thread) | Solo vs MTGEMM-A |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| square | 256×256×256 | 1605 | 1613 | **1686** | 1629 | 1598 | 1.02× | 0.947× |
+|  | 512×512×512 | **1819** | 1753 | 1771 | 1758 | 1804 | 1.03× | 1.02× |
+|  | 1024×1024×1024 | **1903** | 1837 | 1735 | 1659 | 1911 | **1.15×** | **1.09×** |
+|  | 2048×2048×2048 | **1846** | 1788 | 1576 | 1630 | 1876 | **1.13×** | **1.17×** |
+|  | 4096×4096×4096 | **1870** | 1776 | 1634 | 1610 | 1872 | **1.16×** | **1.15×** |
+| llm | 64×512×8192 | **1512** | 1056 | 1026 | 921 | 1716 | **1.64×** | **1.47×** |
+|  | 64×512×16384 | **1553** | 984 | 993 | 845 | 1748 | **1.83×** | **1.56×** |
+|  | 64×512×32768 | **1561** | 974 | 962 | 826 | 1750 | **1.89×** | **1.63×** |
+|  | 128×512×8192 | **1714** | 1287 | 1269 | 1155 | 1814 | **1.48×** | **1.35×** |
+|  | 128×512×16384 | **1758** | 1245 | 1239 | 1111 | 1812 | **1.59×** | **1.42×** |
+|  | 128×512×32768 | **1804** | 1261 | 1268 | 1132 | 1790 | **1.60×** | **1.42×** |
+| deepseek | 64×2112×7168 | **1500** | 988 | 1146 | 1007 | 1776 | **1.49×** | **1.30×** |
+|  | 64×24576×1536 | **1192** | 884 | 882 | 593 | 1584 | **2.00×** | **1.35×** |
+|  | 64×32768×512 | **1550** | 985 | 882 | 612 | 1473 | **2.54×** | **1.75×** |
+|  | 64×7168×16384 | **1126** | 918 | 942 | 628 | 1803 | **1.80×** | **1.20×** |
+|  | 64×4096×7168 | **1198** | 903 | 991 | 596 | 1721 | **2.01×** | **1.21×** |
+|  | 64×7168×2048 | **1088** | 926 | 938 | 647 | 1759 | **1.68×** | **1.16×** |
+|  | 128×2112×7168 | **1697** | 1266 | 1371 | 1259 | 1842 | **1.35×** | **1.24×** |
+|  | 128×24576×1536 | **1644** | 1234 | 1198 | 894 | 1747 | **1.84×** | **1.37×** |
+|  | 128×32768×512 | **1726** | 1291 | 1160 | 870 | 1718 | **1.98×** | **1.49×** |
+|  | 128×7168×16384 | **1591** | 1231 | 1252 | 855 | 1841 | **1.86×** | **1.27×** |
+|  | 128×4096×7168 | **1608** | 1239 | 1283 | 885 | 1809 | **1.82×** | **1.25×** |
+|  | 128×7168×2048 | **1488** | 1235 | 1230 | 941 | 1827 | **1.58×** | **1.21×** |
+|  | 4096×2112×7168 | **1916** | 1751 | 1685 | 1570 | 1870 | **1.22×** | **1.14×** |
+|  | 4096×24576×1536 | **1828** | 1783 | 1536 | 1628 | 1864 | **1.13×** | **1.20×** |
+|  | 4096×32768×512 | **1825** | 1817 | 1562 | 1545 | 1872 | **1.18×** | **1.16×** |
+|  | 4096×7168×16384 | **1834** | 1717 | 1641 | 1513 | 1850 | **1.21×** | **1.12×** |
+|  | 4096×4096×7168 | **1853** | 1774 | 1559 | 1516 | 1861 | **1.22×** | **1.19×** |
+|  | 4096×7168×2048 | **1859** | 1795 | 1590 | 1667 | 1885 | **1.11×** | **1.18×** |
+| llama | 4096×256×4096 | **1698** | 1473 | 1372 | 1375 | 1832 | **1.24×** | **1.24×** |
+|  | 11008×256×4096 | **1699** | 1485 | 1368 | 1379 | 1847 | **1.23×** | **1.24×** |
+|  | 4096×256×11008 | **1780** | 1573 | 1498 | 1408 | 1851 | **1.26×** | **1.19×** |
+|  | 5120×256×5120 | **1691** | 1553 | 1495 | 1387 | 1846 | **1.22×** | **1.13×** |
+|  | 13824×256×5120 | **1690** | 1538 | 1494 | 1393 | 1856 | **1.21×** | **1.13×** |
+|  | 5120×256×13824 | **1763** | 1548 | 1492 | 1394 | 1840 | **1.26×** | **1.18×** |
+
+</details>
 
 ### 3 October 2026: standard cold benchmark, single- and multi-threaded
 
@@ -259,6 +354,73 @@ here: v4c is behind Accelerate on them by 3 to 5%. Raw data:
 
 ---
 
+## MaxMulSK Solo
+
+**MaxMulSK Solo** is a single-thread kernel that computes and packs on the same core. The
+packing of the next block runs inside the FMOPA stream of the current block, in the
+instruction slots the SME leaves free.
+
+- v5.1 packs every block serially, between compute blocks. On the shapes with M = 64 that
+  serial pack took about half of each call.
+- Solo moves it into the stream. One iteration of the micro-kernel's K loop is 16 FMOPAs.
+  Next to them it may carry one piece of the next B block (two prefetches, one 4-vector load,
+  one 4-vector store) and one unit of the next A block's transpose (four loads, one 4-way zip,
+  one 4-vector store).
+- A Bresenham-style accumulator spreads the pieces evenly over the iterations of the block.
+  Whatever is left at the end is finished serially.
+- N blocks are balanced: the panels are split evenly over the plan's block count, so a short
+  tail block never has to carry the packing of a full one.
+- Same micro-kernel, packed layouts, plan and writeback as v5.1, so the result is
+  bit-identical to v5.1.
+- Intrinsics and ACLE, with `prfm` prefetch hints as one-line inline asm, as in v5.1.
+- Shapes: M % 16 == 0, N % 64 == 0, K % 64 == 0. For anything else `run_multiplication`
+  returns `Support::Unsupported` and you can call v5.1, which takes any shape. Edge support
+  for Solo is the next step.
+- 30 November benchmark (35 shapes): 1.45× Accelerate (1 thread), 1.25× MTGEMM-A, 1.21× v5.1.
+
+**What fits between FMOPAs.** Before designing Solo I measured how much other work the M4's
+SME can hide between FMOPAs: kperf cycle counters, a block of 16 FMOPAs in v5.1's
+micro-kernel pattern, one instruction class at a time and then in mixes. Hidden per 16 FMOPAs
+(extra cost at most 1%):
+
+| Work inserted between 16 FMOPAs | Hidden |
+|---|---|
+| scalar integer instructions | 32 |
+| 4-vector loads (`ld1w` ×4) from L2 | 8 |
+| copy pairs (one 4-vector load + one 4-vector store, L2 to L2) | 1; 2 once the SME has streamed about 64 MiB of stores |
+| prefetch lines to DRAM data | 2 |
+| Z-register moves | 8 |
+| 4-way zips | 2 |
+| reads of an accumulating ZA tile (MOVA) | 0; a single one costs 4 cycles (25%) |
+
+Solo's work per iteration, one B piece and one A unit, is sized to this table: two stores,
+five loads, two prefetch lines and one zip per 16 FMOPAs. These are measurements on one
+MacBook Air M4; other chips will differ.
+
+**How Solo was designed.** In November 2026 I decided that the next step needed a new compute
+engine rather than a faster serial pack, and that its packing had to live inside the FMOPA
+stream. Before designing it I asked for a profile of the SME: how many loads, stores,
+prefetches, zips and moves fit between FMOPAs, one by one and mixed. The table above came out
+of that profile, and I chose to pack both B and A inside the stream. The balanced N blocks
+came from a profiling probe of the first version, which showed the short N-tail block could not
+carry the next full block.
+
+**Independence.** Designed and developed independently in November 2026. The research log
+behind it is sealed with a SHA-256 hash in this release
+(`maxmulsk-research-log-2026-12-29.tar.gz`, SHA-256
+`3b6ebe07c41f085e358a91e95e3f15ae149d35fb2196d6442c93f0509edb17d0`). The closest
+published work we know of is SMEAtten (Euro-Par 2026), which interleaves SVE vector work
+(softmax) and prefetches with FMOPAs in the same instruction stream, for attention. Solo applies
+the same-stream idea to GEMM's packing data movement and sizes it from measured per-FMOPA
+budgets. As far as we know, from our own reading and an AI-assisted literature search in
+December 2026, packing the next block inside the FMOPA stream on a measured budget has not been
+described before. If you know of earlier work, please tell us.
+
+**AI usage during Solo development.** I used Claude Code while developing Solo. The engine
+idea, measuring the SME first, packing both B and A in the stream and splitting the N tail into
+smaller blocks are mine; the balanced N-block formula, the spreading accumulator and the code (on
+a copy of v5.1) are Claude's. What came from whom, for the whole project: [docs/AI-USAGE.md](docs/AI-USAGE.md).
+
 ## MaxMulSK Trio and v5.1
 
 **MaxMulSK Trio** is the multi-threaded kernel. It is called Trio because it runs three threads:
@@ -297,7 +459,7 @@ against those measurements, over the second half of September 2026. Based on the
 the principles to follow during development: no data path should sit idle, every data path has
 one owner, and the SME should spend its cycles on compute and nothing else. Architecture,
 principles and data-flow design are my calls. Several low-level feed mechanisms (non-temporal
-loads, WFE waiting, unit size, A ring, idle policy) were proposed by Claude and adopted after
+loads, WFE waiting, unit size, idle policy) were proposed by Claude and adopted after
 measurement (see AI usage during Trio development, below).
 
 **Independence.** Designed and developed independently, starting in September 2026. The
@@ -314,7 +476,8 @@ approach.
 set the goals of each benchmark and what to be careful about, and Claude designed most of the
 details and proposed them. We went through the results together. Both of us came up with ideas,
 we combined them, and kept or dropped each one by measurement. Code mechanics are mostly by
-Claude, building on the earlier MaxMulSK kernels and what we learned from them.
+Claude, building on the earlier MaxMulSK kernels and what we learned from them. Details for the
+whole project: [docs/AI-USAGE.md](docs/AI-USAGE.md).
 
 A detailed write-up of Trio and v5.1 is in preparation.
 
@@ -538,9 +701,55 @@ if (!engine.gemm(A, B, C, M, K, N)) {
 }
 ```
 
+**MaxMulSK Solo** (single thread):
+
+```cpp
+#include "sme/solo/sme-1x4-solo.hpp"
+#include "sme/v5/sme-1x4-fusedpack-v51.hpp"
+
+// C = A * B, row-major FP32 (A is M x K, B is K x N, C is M x N). C is overwritten.
+using Support = SMEKernels1x4Solo::Support;
+if (SMEKernels1x4Solo::run_multiplication(A, B, C, M, K, N) != Support::Native) {
+    // not M % 16, N % 64, K % 64: use v5.1
+    SMEKernels1x4FusedPackV51::run_multiplication(A, B, C, M, K, N);
+}
+```
+
+## How a kernel is developed
+
+Every generation goes through the same loop. It starts by measuring where we stand, against
+other implementations and against the hardware's limits. From there it either improves the
+current kernel or, when the bottleneck is in the design itself, starts a new design (Trio and
+Solo came out of that branch).
+
+```mermaid
+flowchart TD
+    M["Measure: compare with other implementations<br/>and with the theoretical limits"] --> Q{"Can the bottleneck be fixed<br/>inside the current design?"}
+
+    Q -->|yes: improve| I1["Pin down the bottleneck"]
+    I1 --> I2["Choose the area:<br/>packing, compute, or both"]
+    I2 --> I3["Copy the most recent suitable kernel<br/>and make the change on the copy"]
+    I3 --> B
+
+    Q -->|no: new design| N1["Pin down what the current<br/>design cannot remove"]
+    N1 --> N2["Profile the hardware for that resource:<br/>what fits, what it costs"]
+    N2 --> N3["Set the design principles from the data"]
+    N3 --> N4["Design from the compute core outward:<br/>keep the core at peak, add data movement<br/>only where the measured budget allows"]
+    N4 --> N5["Build the smallest version that tests the idea,<br/>on copies of the earlier kernels"]
+    N5 --> B
+
+    B["Benchmark against the current best"] --> F["Fine-tune by measurement"]
+    F --> D{"Accept or reject"}
+    D -->|accept| G["New generation"]
+    D -->|reject| X["Kept in sme/experimental/"]
+    G --> R["Note what was learned,<br/>kept or not, for later"]
+    X --> R
+    R --> M
+```
+
 ## Kernel evolution
 
-There are eight generations so far. Each one targets whatever was actually
+There are nine generations so far. Each one targets whatever was actually
 limiting the one before it.
 
 | Generation | When | What changed | Bottleneck it attacked | Result |
@@ -554,6 +763,7 @@ limiting the one before it.
 | **v5, fused pack + hoist** <br><sub>in development</sub> | 2026-09-27 | Packing hoisted out of the compute loops and A and B packed in one fused pass; more changes landed with it and will be documented with the code | packing on the critical path | 1.11× v4c over the 35 shapes |
 | **v5.1** | 2026-09-29 | v5 plus a compute-phase prefetch of the next A pack's source | the A pack's DRAM reads | 1.04× v5, 1.16× v4c over the 35 shapes |
 | **Trio** | 2026-10-01 | One SME thread that only computes, fed by two NEON threads (B copy, A transpose) through L2 rings | packing and data movement on the SME thread | 1.31× v5.1 over the 35 shapes (cold) |
+| **Solo** | 2026-11-27 | Single thread: the next block's B and A packing moved inside the FMOPA stream, sized from measured per-FMOPA budgets; balanced N blocks | the serial pack between compute blocks | 1.21× v5.1, 1.45× Accelerate (1 thread) over the 35 shapes; Trio only 1.10× Solo |
 
 The fixed-cost reduction in v2 and v3 is worth a closer look, because it scales
 with the tile geometry in a way that has a clear explanation:
@@ -626,6 +836,7 @@ MaxMulSK/
 │   ├── v4/                            # Nc-blocked kernels (v4c path) and the first fused-pack driver
 │   ├── v5/                            # fused pack + hoist: v5, v5 prefetch copy, v5.1
 │   ├── trio/                          # MaxMulSK Trio: one SME compute thread, two NEON feeder threads
+│   ├── solo/                          # MaxMulSK Solo: single thread, packing inside the FMOPA stream
 │   ├── experimental/v5/               # split-unit experiments (NEON workers + one SME thread)
 │   └── support/
 │       ├── gemm_tuning.hpp/.cpp       # shape-dependent blocking table
@@ -745,6 +956,7 @@ benchmark), the cross-kernel comparison, and the 4×1 timing breakdown.
 
 - [ ] Dynamic tiling
 - [ ] SME multi-threading
+- [ ] Edge support (any M, N, K) for MaxMulSK Solo and Trio
 - [ ] Re-profile 1×4-sym vs 4×1 with PMU counters to explain the B-inner turnaround
 - [ ] Apply the shape-dependent blocking table to the 2×2 and 4×1 v3 kernels (it was tuned on 1×4 only)
 - [ ] Report the stale OpenBLAS direct-path threshold upstream
@@ -780,6 +992,18 @@ The benchmarks compare against these libraries and reuse these shapes:
    OpenBLAS's own SME kernels, with `OPENBLAS_DIRECT_LIMIT=1792` and one thread;
    the landscape chart also shows the Homebrew build, which cannot.
 
+6. **MTGEMM-A.** Michael Tesch. *FP32/FP64 GEMM for Apple silicon*, an SME
+   reproduction of MpGEMM for the M4.
+   [github.com/tesch1/MTGEMM-A](https://github.com/tesch1/MTGEMM-A) (MIT License),
+   built from commit `55c236c`. A baseline in the 30 November session (one thread,
+   and its multi-threaded mode).
+7. **SMEAtten.** Tengyang Zheng, Han Huang, Junru Chen, Xianwei Zhang, Yutong Lu.
+   *SMEAtten: Fast and Memory-Efficient Outer Product-based Attention on ARMv9 CPUs
+   with SME.* Euro-Par 2026,
+   [doi:10.1007/978-3-032-35248-4_17](https://doi.org/10.1007/978-3-032-35248-4_17).
+   The closest published work to MaxMulSK Solo: SVE work and prefetches interleaved
+   with FMOPAs in one instruction stream.
+
 The square shapes and the LLM-shaped (N = 512, long K) shapes are this project's
 own.
 
@@ -802,6 +1026,7 @@ own.
 
 - [Benchmarks, methodology and the full result history](docs/BENCHMARKS.md)
 - [Historical 2026-04 comparison snapshot](docs/COMPARISON.md)
+- [How MaxMulSK was built: AI usage](docs/AI-USAGE.md)
 - [Roadmap and fixed-bug archive](TODO.md)
 - [Raw result archive](bench/results/)
 

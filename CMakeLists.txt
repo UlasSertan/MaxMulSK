@@ -144,6 +144,26 @@ target_include_directories(maxmulsk_trio
 )
 
 # =============================================================================
+# MaxMulSK Solo (sme/solo): single thread, the next block's packing inside the
+# FMOPA stream. Interface: sme/solo/sme-1x4-solo.hpp. Full tiles only
+# (M % 16, N % 64, K % 64); v5.1 takes any shape.
+# =============================================================================
+
+add_library(maxmulsk_solo STATIC
+        sme/solo/sme-1x4-solo.cpp
+)
+
+target_compile_options(maxmulsk_solo PRIVATE
+        -O3 -Wall -Wextra -Wno-unused-parameter -Wno-unused-but-set-variable
+        -Wno-unused-function  # v5.1's serial driver is kept in the copy, unused
+        -mcpu=apple-m4 -march=armv8.7-a+sme+sme2
+)
+
+target_include_directories(maxmulsk_solo
+        PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+# =============================================================================
 
 # =============================================================================
 # Benchmarks, comparisons against other libraries, sweeps and profiling drivers
